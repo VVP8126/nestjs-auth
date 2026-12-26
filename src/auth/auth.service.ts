@@ -96,6 +96,14 @@ export class AuthService {
     return true;
   }
 
+  async validate(id: string) {
+    const user = this.prismaService.user.findUnique({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
   private auth(res: Response, id: string) {
     const { accessToken, refreshToken } = this.generateTokens(id);
     this.setCookie(res, refreshToken, new Date(Date.now() + 60 * 60 * 24 * 7));

@@ -1,11 +1,13 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { RegisterRequest } from './dto/register.dto.js';
@@ -20,6 +22,9 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthResponse } from './dto/auth.dto.js';
+import { AuthGuard } from '@nestjs/passport';
+import { Authorization } from './decorators/authorization.decorator.js';
+import { Authorized } from './decorators/authorized.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -84,5 +89,30 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async logout(@Res({ passthrough: true }) response: Response) {
     return await this.authService.logout(response);
+  }
+
+  @ApiOperation({
+    summary: 'User information',
+    description: 'Extracts user information',
+  })
+  // @UseGuards(AuthGuard('jwt'))
+  // Similar to @UseGuards(AuthGuard('jwt')) decorator @Authorization()
+  @Authorization()
+  @Get('user')
+  @HttpCode(HttpStatus.OK)
+  async user(@Req() request: Request) {
+    return request.user;
+  }
+
+  // Using of custom decorator to get User ID
+  @ApiOperation({
+    summary: 'User ID information',
+    description: 'Returns user ID',
+  })
+  @Authorization()
+  @Get('userid')
+  @HttpCode(HttpStatus.OK)
+  async userId(@Authorized('id') id: string) {
+    return id;
   }
 }
